@@ -1,0 +1,60 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String    @id @db.VarChar(50)
+  name      String    @db.VarChar(100)
+  email     String    @unique(map: "email") @db.VarChar(100)
+  password  String    @db.VarChar(255)
+  role      String    @default("viewer") @db.VarChar(20)
+  createdAt DateTime? @default(now()) @db.Timestamp(0)
+  devices   Device[]
+
+  @@map("users")
+}
+
+model Device {
+  id               String    @id @db.VarChar(50)
+  name             String    @db.VarChar(100)
+  model            String    @db.VarChar(50)
+  installationDate DateTime? @db.Date
+  thresholdMin     Float     @db.Float
+  thresholdMax     Float     @db.Float
+  isActive         Boolean   @default(true)
+  lastSeen         DateTime? @db.Timestamp(0)
+  userId           String?   @db.VarChar(50)
+  locationId       String?   @db.VarChar(50)
+  createdAt        DateTime? @default(now()) @db.Timestamp(0)
+  user             User?     @relation(fields: [userId], references: [id], onUpdate: NoAction, map: "devices_ibfk_1")
+  location         Location? @relation(fields: [userId], references: [id], onUpdate: NoAction, map: "devices_ibfk_2")
+
+  @@index([locationId], map: "locationId")
+  @@index([userId], map: "userId")
+  @@map("devices")
+}
+
+model Location {
+  id        String    @id @db.VarChar(50)
+  name      String    @db.VarChar(100)
+  address   String?   @db.Text
+  city      String?   @db.VarChar(50)
+  latitude  String?   @db.VarChar(255)
+  longitude String?   @db.VarChar(255)
+  createdAt DateTime? @default(now()) @db.Timestamp(0)
+  devices   Device[]
+
+  @@map("locations")
+}
