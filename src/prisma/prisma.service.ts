@@ -1,10 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaClient } from 'generated/prisma/client';
 
 @Injectable()
-export class PrismaService extends PrismaClient {
-  constructor(private configService: ConfigService) {
+export class PrismaService extends PrismaClient implements OnModuleInit {
+  constructor(private readonly configService: ConfigService) {
     super({
       datasources: {
         db: {
@@ -12,5 +12,9 @@ export class PrismaService extends PrismaClient {
         },
       },
     });
+  }
+
+  async onModuleInit() {
+    await this.$connect();
   }
 }
